@@ -64,7 +64,7 @@ export const verifySession = async (req: Request, res: Response) => {
     // 1. 認証：checkRevoked: true でログアウト済み・失効セッションも弾く
     const decodedToken = await auth.verifySessionCookie(sessionCookie, true);
 
-    // 2. 認可：MySQL側でADMINロールかどうかを確認
+    // 2. 認可：DB側でADMINロールかどうかを確認
     const userRecord = await prisma.user.findUnique({
       where: { id: decodedToken.uid },
     });

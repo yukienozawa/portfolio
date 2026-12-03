@@ -15,7 +15,7 @@ async function main() {
       data: [
         {
           title: "フルスタック・ポートフォリオサイトの開発",
-          description: "Next.js（フロントエンド）、Express（バックエンド）、Prisma、MySQLを使用した本格的なフルスタックアプリケーションです。自己紹介機能や、管理画面からの実績登録・編集機能を備えています。",
+          description: "Next.js（フロントエンド）、Express（バックエンド）、Prisma、PostgreSQLを使用したフルスタックアプリケーションです。自己紹介機能や、管理画面からの実績登録・編集機能を備えています。",
           imageUrl: "https://images.unsplash.com/photo-1555066931-4365d14bab8c",
           category: "WEB_APP",
           effortPoint: "TypeScriptを用いた厳格な型定義と、レイヤードアーキテクチャによるクリーンなコード設計を意識しました。また、Cookieのセキュア属性を考慮したセッション管理も実装しています。",

@@ -74,7 +74,7 @@ describe('Session APIのテスト', () => {
       // 🔥 uidを含める（verifySession内でprisma.user.findUniqueのwhere条件に使われるため）
       vi.mocked(auth.verifySessionCookie).mockResolvedValue({ uid: 'admin-user-123' } as never);
 
-      // 🔥 追加：MySQL側にADMINロールのユーザーが存在する状態を偽装
+      // 🔥 追加：DB側にADMINロールのユーザーが存在する状態を偽装
       vi.mocked(prisma.user.findUnique).mockResolvedValue({
         id: 'admin-user-123',
         email: 'admin@example.com',
@@ -117,8 +117,8 @@ describe('Session APIのテスト', () => {
       expect(res.status).toBe(404);
     });
 
-    // 🔥 新規追加：MySQL側にレコード自体が存在しない場合のテスト
-    it('【存在隠蔽の検証】セッションCookieは正しいが、MySQL側にユーザーレコードが存在しない場合、404が返ること', async () => {
+    // 🔥 新規追加：DB側にレコード自体が存在しない場合のテスト
+    it('【存在隠蔽の検証】セッションCookieは正しいが、DB側にユーザーレコードが存在しない場合、404が返ること', async () => {
       vi.mocked(auth.verifySessionCookie).mockResolvedValue({ uid: 'unknown-user-789' } as never);
       vi.mocked(prisma.user.findUnique).mockResolvedValue(null);
 

@@ -31,7 +31,7 @@ router.get('/achievements/:id', authMiddleware, achievementController.getAchieve
 
 /**
  * 3. 実績の更新（編集後の保存用・管理者専用API）
- * 編集画面から「変更を保存する」ボタンが押されたときのPUT通信を受け止め、MySQLのデータを上書きします。
+ * 編集画面から「変更を保存する」ボタンが押されたときのPUT通信を受け止め、DBのデータを上書きします。
  */
 router.put('/achievements/:id', authMiddleware, achievementController.updateAchievement);
 

@@ -67,7 +67,7 @@ export const achievementController = {
 
   /**
    * 3. PUT /api/admin/achievements/:id
-   * 編集画面から送られてきた画像（Base64）と文章を、MySQLへガチ上書き保存する（管理者専用）
+   * 編集画面から送られてきた画像（Base64）と文章を、DBへガチ上書き保存する（管理者専用）
    */
   async updateAchievement(req: Request, res: Response) {
     try {

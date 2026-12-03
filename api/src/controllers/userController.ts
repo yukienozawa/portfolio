@@ -2,7 +2,7 @@
 // このファイルの責務：管理者ユーザー（User）に関するHTTPリクエスト処理のみ
 // ------------------------------------------------------------
 // 【重要】ADMINレコードの自動作成ロジックは削除済み（セキュリティ対応）
-// 理由：以前はFirebase認証さえ通れば、MySQL側にレコードがない場合に
+// 理由：以前はFirebase認証さえ通れば、DB側にレコードがない場合に
 //       自動でrole: 'ADMIN'としてユーザーを新規作成していた。
 //       authMiddlewareの認可チェック実装に伴い、この自動作成が
 //       「初めてログインした人が誰でもADMINになれる」抜け道になるため廃止。
@@ -33,7 +33,7 @@ export const userController = {
         return;
       }
 
-      // Firebaseのuidを主キー(id)としてMySQLから検索
+      // Firebaseのuidを主キー(id)としてDBから検索
       const user = await prisma.user.findUnique({
         where: { id: uid },
       });
