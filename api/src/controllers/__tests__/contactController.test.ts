@@ -90,6 +90,82 @@ describe('Contact APIのテスト', () => {
     expect(res.body.error).toContain('メールアドレスの形式が正しくありません');
   });
 
+
+  it('【バリデーション検証】お名前が101文字以上の場合、400 Bad Requestが返ること', async () => {
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send({ ...validPayload, name: 'あ'.repeat(101) });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('お名前は100文字以内');
+    expect(contactService.createInquiry).not.toHaveBeenCalled();
+  });
+
+  it('【バリデーション検証】メールアドレスが255文字以上の場合、400 Bad Requestが返ること', async () => {
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send({ ...validPayload, email: 'a'.repeat(250) + '@example.com' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('メールアドレスは254文字以内');
+    expect(contactService.createInquiry).not.toHaveBeenCalled();
+  });
+
+  it('【バリデーション検証】本文が2001文字以上の場合、400 Bad Requestが返ること', async () => {
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send({ ...validPayload, message: 'あ'.repeat(2001) });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('本文は2000文字以内');
+    expect(contactService.createInquiry).not.toHaveBeenCalled();
+  });
+
+  it('【バリデーション検証】お名前が空白だけの場合、400 Bad Requestが返ること', async () => {
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send({ ...validPayload, name: '   ' });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain('入力してください');
+    expect(contactService.createInquiry).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['お名前が配列', { ...validPayload, name: ['山田太郎'] }],
+    ['メールアドレスがオブジェクト', { ...validPayload, email: { a: 1 } }],
+    ['本文が数値', { ...validPayload, message: 12345 }],
+  ])('【バリデーション検証】%s の場合、500ではなく400 Bad Requestが返ること', async (_label, payload) => {
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send(payload);
+
+    expect(res.status).toBe(400);
+    expect(contactService.createInquiry).not.toHaveBeenCalled();
+  });
+
+  it('前後に空白があっても、取り除いた値でサービス層に渡されること', async () => {
+    vi.mocked(contactService.createInquiry).mockResolvedValue({
+      id: 'inquiry-uuid-456',
+      name: '山田太郎',
+      email: 'test@example.com',
+      message: 'こんにちは',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const res = await supertest(app)
+      .post('/api/contact')
+      .send({ name: '  山田太郎  ', email: ' test@example.com ', message: '  こんにちは  ' });
+
+    expect(res.status).toBe(201);
+    expect(contactService.createInquiry).toHaveBeenCalledWith({
+      senderName: '山田太郎',
+      senderEmail: 'test@example.com',
+      messageContent: 'こんにちは',
+    });
+  });
+
   // 3. メンテナンス機能の検証
   it('【メンテナンス検証】お問い合わせ機能がOFFの場合、403 Forbiddenが返ること', async () => {
     vi.mocked(contactSettingService.getSetting).mockResolvedValue({
