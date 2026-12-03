@@ -1,6 +1,6 @@
 # ポートフォリオ開発プロジェクト (Fullstack Portfolio)
 
-Next.js と Express を連携し、Prisma / MySQL でデータ管理を行う管理画面付きフルスタックアプリケーションです。
+Next.js と Express を連携し、Prisma / PostgreSQL でデータ管理を行う管理画面付きフルスタックアプリケーションです。
 
 本番サイト: [yukie-n-portfolio.vercel.app](https://yukie-n-portfolio.vercel.app)
 
@@ -64,7 +64,7 @@ PageSpeed Insights（モバイル）で原因を計測・特定し、小さく�
 - Express
 - TypeScript
 - Prisma ORM
-- MySQL
+- PostgreSQL
 - Firebase Admin SDK
 
 ### テスト
@@ -87,11 +87,11 @@ PageSpeed Insights（モバイル）で原因を計測・特定し、小さく�
 ### インフラ（デプロイ構成）
 
 - **ホスティング**: Vercel（Hobbyプラン）— フロントエンド・バックエンドを1プロジェクトに統合。デプロイ済み
-- **データベース**: Aiven for MySQL（Free Plan）。本番データ移行済み
+- **データベース**: Aiven for PostgreSQL（Free Plan）。2026年12月にMySQLから移行済み
 - **認証**: Firebase Authentication
 - **メール送信**: Gmail SMTP + Nodemailer
 
-詳細は [`docs/デプロイsetup.md`](docs/デプロイsetup.md) を参照してください。
+詳細は [`docs/deploysetup.md`](docs/deploysetup.md) を参照してください。
 
 ---
 
@@ -102,7 +102,7 @@ root
 ├── front/          # Next.js
 ├── api/            # Express API
 ├── docs/           # 設計ドキュメント
-├── compose.yaml    # ローカルMySQL（本番用・テスト用）
+├── compose.yaml    # ローカルPostgreSQL（開発用・テスト用）
 ├── package.json    # concurrently等、ルート用の開発支援スクリプト
 └── README.md
 ```
@@ -254,7 +254,7 @@ npm run test:coverage
 
 ## デプロイ
 
-Vercel（フロント・バックエンド統合構成）+ Aiven for MySQLによる完全無料構成で、本番稼働中です。手順・セキュリティ対策・運用ルールは [`docs/デプロイsetup.md`](docs/デプロイsetup.md) にまとめています。
+Vercel（フロント・バックエンド統合構成）+ Aiven for PostgreSQLによる完全無料構成で、本番稼働中です。手順・セキュリティ対策・運用ルールは [`docs/deploysetup.md`](docs/deploysetup.md) にまとめています。
 
 ---
 
@@ -270,7 +270,7 @@ docs/
 ├── rules.md
 ├── test.md
 ├── screens.md
-└── デプロイsetup.md
+└── deploysetup.md
 ```
 
 ### ドキュメント一覧
@@ -283,7 +283,7 @@ docs/
 | rules.md | コーディング規約・Git運用ルール |
 | test.md | テスト戦略 |
 | screens.md | 画面設計 |
-| デプロイsetup.md | デプロイ手順・セキュリティ対策・運用ルール |
+| deploysetup.md | デプロイ手順・セキュリティ対策・運用ルール |
 
 ---
 

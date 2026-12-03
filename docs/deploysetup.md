@@ -15,7 +15,7 @@ Vercel（1プロジェクト）
 ├── front/  … Next.jsアプリ（そのまま）
 └── api/    … Expressアプリをサーバーレス関数として組み込み
         │
-        └── Aiven for MySQL（無料枠）へ接続
+        └── Aiven for PostgreSQL（無料枠）へ接続
 ```
 
 認証はFirebase Authentication、メール送信はGmail SMTP + Nodemailerのまま変更なし。
@@ -33,7 +33,7 @@ Vercel（1プロジェクト）
 |---|---|---|---|
 | フロントエンド | Vercel（Hobbyプラン） | $0 | 個人の非商用プロジェクトが条件。帯域100GB/月、Edge Requests 100万/月、ビルド6,000分/月まで無料、クレカ登録不要 |
 | バックエンド | Vercel（同一プロジェクト内、サーバーレス関数） | $0 | Expressアプリをそのまま関数化。Render等の別サービス不要 |
-| データベース | Aiven for MySQL（Free Plan） | $0 | 1GB Storage / 1GB RAM、無期限無料、クレカ登録不要。ただし長期未使用で自動停止する場合あり（事前メール通知） |
+| データベース | Aiven for PostgreSQL（Free Plan） | $0 | 1GB Storage / 1GB RAM、無料（提供条件は変更される場合がある。MySQLの無料枠は2026年12月に終了した）、クレカ登録不要。ただし長期未使用で自動停止する場合あり（事前メール通知） |
 | 認証 | Firebase Authentication | $0 | 既存実装のまま |
 | メール送信 | Gmail SMTP + Nodemailer | $0 | 既存実装のまま |
 
@@ -43,17 +43,17 @@ Vercel（1プロジェクト）
 
 ## 3. セットアップ手順
 
-### 3-1. Aiven for MySQL の準備
+### 3-1. Aiven for PostgreSQL の準備
 1. Aivenにサインアップ（クレカ不要）
-2. MySQL Free Planでサービスを新規作成
+2. PostgreSQL Free Planでサービスを新規作成
 3. 発行された接続情報から `DATABASE_URL` を組み立てる（SSL必須。`?ssl-mode=REQUIRED` 等のパラメータを付与）
-4. サーバーレス対策として、接続文字列に `connection_limit=1` を追加
+4. サーバーレス対策として、接続文字列に `connection_limit=1` を追加（無料のPostgreSQLは接続プーリングなし、最大接続数20のため）
 
 ```
-DATABASE_URL="mysql://user:password@host:port/dbname?ssl-mode=REQUIRED&connection_limit=1"
+DATABASE_URL="postgres://user:password@host:port/dbname?sslmode=require&connection_limit=1"
 ```
 
-> **補足（リージョンについて）**：無料プランでは詳細なリージョンを自分で選べず、大枠の地域グループ（例：Asia Pacific）を選択すると、Aiven側が空きリソースに応じて実際の詳細リージョンを自動的に割り当てる仕様になっている。実際の運用では、Asia Pacificを選択したにもかかわらず DigitalOcean の blr（インド・バンガロール）に割り当てられた実績がある。日本から地理的に遠くなる場合があるが、個人ポートフォリオ規模のレイテンシであれば実害はほぼないと判断し許容した。
+> **補足（リージョンについて）**：無料プランではクラウドやリージョンを自分で選べず、Aiven側が自動で割り当てる。MySQL時代は DigitalOcean の blr（インド）に割り当てられ、Vercelの関数（iad1・米国東部）との距離が遠く、`/works` の画像つき一覧の取得に約2.3秒かかっていた。PostgreSQLでは sfo（米国西海岸）に割り当てられ、同じ取得が約1.2秒になった（2026年12月に計測）。
 
 ### 3-2. Prisma シングルトンパターンの実装
 `api/src/` 配下に共通のPrismaClientインスタンスを1つだけ生成し、関数間で使い回す実装に変更する。
@@ -131,14 +131,14 @@ npm install && npx --no-install prisma generate && npm run build
 
 > **さらなる保険（依存関係キャッシュ対策）**：Vercelが依存関係をキャッシュした場合、`npm install`自体がスキップされ`postinstall`フックが効かないケースがある。`api/package.json`の`build`スクリプト自体にも`prisma generate`を含める（`"build": "prisma generate && tsc"`）ことで、`postinstall`と`build`の二重の保険としている。
 
-### 3-7. Preview環境とProduction環境のDB分離について（検討したが見送り）
-Vercelは Pull Request ごとに Preview環境を自動デプロイするため、環境変数を分けずに `DATABASE_URL` を1つだけ設定すると、Previewでの動作確認が本番のAiven MySQLに直接書き込むことになる。
+### 3-7. Preview環境のDBについて（Previewには `DATABASE_URL` を設定しない）
+Vercelは Pull Request ごとに Preview環境を自動デプロイするため、`DATABASE_URL` を Production と Preview で共通にすると、Previewでの操作（お問い合わせ送信など）が本番DBに書き込まれる。（MySQL時代は、共通の `DATABASE_URL` で運用していた。）
 
-**当初の計画**：AivenでもうひとつMySQLサービスを作成し、Preview用の `DATABASE_URL` を分離する。
+**判断（2026年12月）**：Aiven for PostgreSQLの無料枠は組織で1つしか作れず、Preview専用のDBを分けられない。そこで、`DATABASE_URL` を **Production のみ**に設定し、Previewには設定しない。
 
-**実際の判断**：個人ポートフォリオ規模ではこの分離を見送り、Production/Preview共通の `DATABASE_URL` のまま運用することにした。理由は、Preview環境でのテスト送信データが本番DBに混ざるリスクはあるが、それが発生するのは自分が意図的にPreview環境でテストしたときに限られ、内容を見れば自分で判断・削除できるため。無料枠のAivenサービスをもう1つ増やす運用コストとのバランスを考慮した。
-
-テストデータが本番DBに混ざった場合は、Prisma Studio等から手動で確認・削除する運用とする。
+- Previewでは、DBにつながらないため、Works / Profile は表示されない。Previewでは、ビルドが通ることだけを確認する。
+- 表示や動作の確認は、ローカルのDocker（`compose.yaml` のPostgreSQL）で行う。
+- Previewの操作から、本番データを守れる。
 
 ### 3-8. CORSについて（同一オリジンのため原則不要）
 フロントとAPIが同一Vercelプロジェクト・同一オリジンで運用されるため、**原則としてCORS設定の追加は不要**。実際に `api/src/index.ts` の `cors()` は引数なし（全オリジン許可）のまま変更していない。
@@ -175,7 +175,7 @@ front側の以下3つの環境変数は、本番URLが確定するまで正し�
 ## 5. 運用上の注意点
 
 - **Vercel Hobbyプランは非商用限定**：将来的にサイト経由で収益が発生する場合はProプラン（$20/月）への切り替えが必要
-- **Aivenの自動停止**：長期間アクセスがないとMySQLサービスが自動的に停止する場合がある（事前にメール通知が届くので、通知が来たらAivenコンソールから再起動する）
+- **Aivenの自動停止**：長期間アクセスがないとPostgreSQLサービスが自動的に停止する場合がある（事前にメール通知が届くので、通知が来たらAivenコンソールから再起動する）
 - **コールドスタート**：サーバーレス関数のため、しばらくアクセスがないと初回リクエストが多少遅くなる（Renderの完全スリープよりは短い）
 - **接続過多のリスク**：個人ポートフォリオ規模の同時アクセスなら`connection_limit=1`で問題ないが、エラーが頻発するようであればPrisma Accelerate（無料枠：月6万クエリ）の導入を検討する
 
@@ -191,7 +191,7 @@ Aiven Free Planは長期間アクセスがないとサービスが自動的に�
 
 ### 6-2. 実際に停止してしまった場合の復旧手順
 1. [Aiven Console](https://console.aiven.io/) にログインする
-2. 対象のMySQLサービスを選択する
+2. 対象のPostgreSQLサービスを選択する
 3. サービスステータスが「Powered off」等になっていることを確認する
 4. **Power on**（または同等の起動）ボタンをクリックする
 5. サービスが「Running」状態に戻るまで数分待つ（Free Planは起動処理に時間がかかることがある）
@@ -220,7 +220,9 @@ DATABASE_URL="<本番用のDATABASE_URL>" npx prisma migrate deploy
 
 ---
 
-## 7. 本番データ移行手順
+## 7. 本番データ移行手順（MySQL時代の記録）
+
+> **注記**：以下は、MySQL時代（〜2026年11月）の手順で、現在の本番DBはPostgreSQLです。現在の移行手順は、§8を参照。
 
 ローカルDBに蓄積した実績データ等をAiven本番DBに移行する際の手順。
 
@@ -240,3 +242,29 @@ docker run --rm -i mysql:8.0 mysql -h <Aivenホスト> -P 14735 -u avnadmin -p'<
 - `--skip-extended-insert` は1レコード＝1行のINSERT文にするオプション。件数確認や差分確認がしやすくなる
 - インポート後は、対象テーブルの件数をAiven側で確認しておくと安心（例: `SELECT COUNT(*) FROM Achievement;`）
 - `migration_data.sql` にはBase64エンコードされた画像データや個人情報が含まれるため、**Gitには絶対にコミットしない**（`.gitignore` に追加すること）
+
+---
+
+## 8. MySQLからPostgreSQLへの移行（2026年12月）
+
+Aiven for MySQLの無料枠が2026年12月21日に終了するため、無料のAiven for PostgreSQLへ移行した。データ量が少ないため `pgloader` は使わず、Prismaで「JSONに書き出し → 新スキーマに取り込み」を行った。
+
+### 8-1. 手順の概要
+1. 旧MySQLを起動（Power on）し、Prismaの `findMany` でJSONに書き出す（読み取り専用）。
+2. Aiven PostgreSQL（Free）を作成する。
+3. 作業ブランチで `schema.prisma` を `postgresql` に変更する（`imageUrl` は `@db.LongText` → `@db.Text`）。旧マイグレーションを削除し、`prisma migrate dev --name init` で作り直す。`compose.yaml` は `postgres:16` に変更する。
+4. ローカルのDockerで、動作確認・テスト・取り込みのリハーサルを行う。
+5. 本番PostgreSQLに `prisma migrate deploy` を実行し、JSONを `createMany` で取り込む。件数を照合する。連番（`autoincrement`）の `ContactSetting` は、取り込み後にsequenceを調整する。
+6. Vercelの `DATABASE_URL`（Productionのみ、`&connection_limit=1` つき）を更新し、`develop` → `main` のPRでデプロイする。Works / Profile / お問い合わせ / 受付ON/OFF を確認する。
+7. 旧MySQLは、動作確認後もしばらく残し、問題がなければ削除する。
+
+### 8-2. 注意点
+- エクスポートは、スキーマ変更**前**（MySQL用のPrisma Client）で行い、取り込みは**後**（PostgreSQL用）で行う。
+- `api/.env`（ローカル用）の値が混ざる事故を防ぐため、接続先ごとに別のenvファイル（`.env.mysql-prod` / `.env.postgres`）を用意し、スクリプトがそのファイルを直接読んでPrismaに渡す。これらのファイルとスクリプトはGitに入れない（`api/.gitignore` で除外）。
+- Vercelの環境変数は、変更しただけでは反映されない（新しいデプロイが必要）。コードが旧スキーマのまま再デプロイすると、サイトが動かなくなる。
+- Production Branchは `main`。`develop` へのマージは、Previewができるだけで、本番には出ない。
+- ロールバック: 旧Productionのデプロイを Instant Rollback し、`DATABASE_URL` を旧MySQLに戻す（旧MySQLが残っている間のみ可能）。
+
+### 8-3. 結果
+- 件数が一致した（users 1 / achievements 6 / inquiries 1 / contactSettings 1）。
+- `/works` の画像つき一覧の取得時間は、約2.3秒から約1.2秒になった。

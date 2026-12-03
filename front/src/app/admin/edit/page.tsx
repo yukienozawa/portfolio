@@ -108,10 +108,10 @@ function AdminEditForm() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // 💡 2MB（2 * 1024 * 1024 バイト）を超えていたら処理を中断してアラートを出す
-    const maxSize = 2 * 1024 * 1024; 
+    // 💡 1.4MB（1.4 * 1024 * 1024 バイト）を超えていたら処理を中断してアラートを出す
+    const maxSize = 1.4 * 1024 * 1024; 
     if (file.size > maxSize) {
-      alert("画像サイズが大きすぎます！2MB以下の画像を選択してください。");
+      alert("画像サイズが大きすぎます！1.4MB以下の画像を選択してください。");
       return;
     }
 

@@ -10,7 +10,7 @@
 │       └── 05-progress_management.yml
 ├── api/                               # 🔑 サーバー側 / バックエンド (Express + TypeScript)
 │   ├── prisma/
-│   │   └── schema.prisma             # 💎 DBモデル定義＆接続設定（Docker MySQLとの開通テスト成功！）
+│   │   └── schema.prisma             # 💎 DBモデル定義＆接続設定（Docker PostgreSQLとの開通テスト成功！）
 │   ├── scripts/                      # 🧪 テストデータ挿入（シード）等のスクリプト格納庫
 │   │   ├── seed-test-db.ts
 │   │   └── tsconfig.json
@@ -60,6 +60,6 @@
 │   ├── package-lock.json
 │   ├── package.json                 # 📦 フロントエンドの依存ライブラリ・スクリプト管理
 │   └── tsconfig.json                # 📐 TypeScript設定（strict: true 適用済）
-├── compose.yaml                       # 🐳 データベース（MySQL）用Docker構成ファイル（起動成功！）
+├── compose.yaml                       # 🐳 データベース（PostgreSQL）用Docker構成ファイル（起動成功！）
 └── README.md                          # 🏠 プロジェクト総合ガイド（実際の構成に合わせ更新完了！）
 ```
