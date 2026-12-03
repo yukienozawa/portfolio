@@ -8,9 +8,10 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 const zenKakuGothicNew = Zen_Kaku_Gothic_New({
-  weight: ["400", "500", "700"],
+  weight: ["400", "700"],
   subsets: ["latin"],
   variable: "--font-body",
+  display: "optional",
   preload: false,
 });
 
