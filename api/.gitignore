@@ -8,3 +8,9 @@ dist/
 .eslintcache
 .DS_Store
 coverage/
+backup.json
+mysql-backup.sql
+.env.mysql-prod
+.env.postgres
+scripts/export-mysql.ts
+scripts/import-postgres.ts
