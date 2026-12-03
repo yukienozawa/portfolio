@@ -126,7 +126,8 @@ export default function WorksPage() {
           )}
 
         </div>
-         <Footer />
+        {/* 読み込み中に表示すると、カード到着時に押し下げられてCLSが悪化するため、完了後に表示 */}
+        {!isLoading && <Footer />}
       </main>
     </div>
   );
