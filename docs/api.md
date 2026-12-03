@@ -13,7 +13,7 @@ assignees: ''
 - **Admin専用API**: 2種類の認証方式が併存する。
   - `authMiddleware`：`Authorization: Bearer <Firebase IDトークン>`ヘッダーによる認証（実績・問い合わせ一覧等のAPI呼び出しで使用）
   - `verifySession`：セッションCookieによる認証（`/admin`ページの表示可否を判定する`proxy.ts`から利用）
-  - どちらも、認証（本人確認）に加えて**MySQL側の`User.role === 'ADMIN'`かどうかの認可チェック**を行う。管理者権限がない、または未認証の場合は **HTTP 404 (Not Found)** を返却し、エンドポイント自体の存在を隠匿する。
+  - どちらも、認証（本人確認）に加えて**DB側の`User.role === 'ADMIN'`かどうかの認可チェック**を行う。管理者権限がない、または未認証の場合は **HTTP 404 (Not Found)** を返却し、エンドポイント自体の存在を隠匿する。
 
 ### パス構成についての重要な補足（`api/src/index.ts`確認済み）
 `achievement` / `contactSetting` / `inquiry` / `user` の各ルーターは、`index.ts`側で**意図的に`/api`と`/api/admin`の両方にマウントされている**。
@@ -150,7 +150,7 @@ front側は管理画面からの操作を一貫して`/api/admin/...`で呼び�
 * **Endpoint**: `GET /api/admin/verify-session`
 * **認証要否**: セッションCookie自体が検証対象
 * **Cookie解析の実装ポイント**: `.split('=')[1]`ではなく`.slice('session='.length)`を使用（base64値に含まれる`=`を誤って切り落とさないための対策）
-* **認可チェック（修正済み）**: 以前はFirebaseセッションが本物かどうか（認証）のみをチェックしており、`role === 'ADMIN'`かどうか（認可）を見ていなかった。`authMiddleware`と同じ基準（MySQL側の`User.role`を確認）を追加済み。
+* **認可チェック（修正済み）**: 以前はFirebaseセッションが本物かどうか（認証）のみをチェックしており、`role === 'ADMIN'`かどうか（認可）を見ていなかった。`authMiddleware`と同じ基準（DB側の`User.role`を確認）を追加済み。
 * **Response**:
   - 検証成功（Cookie正当 かつ role === 'ADMIN'）→ `200 OK { "ok": true }`
   - Cookie未指定・検証失敗・ADMINロールでない → **`404 Not Found`**（`authMiddleware`と同じ「存在の隠蔽」方針）
