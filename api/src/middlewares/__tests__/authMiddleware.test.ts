@@ -45,7 +45,7 @@ describe('authMiddleware (認可ミドルウェアのテスト)', () => {
 
     vi.mocked(auth.verifyIdToken).mockResolvedValue(mockUser as DecodedIdToken);
 
-    // 🔥 追加：MySQL側にADMINロールのユーザーが存在する状態を偽装
+    // 🔥 追加：DB側にADMINロールのユーザーが存在する状態を偽装
     vi.mocked(prisma.user.findUnique).mockResolvedValue({
       id: 'admin-user-123',
       email: 'admin@example.com',
@@ -74,7 +74,7 @@ describe('authMiddleware (認可ミドルウェアのテスト)', () => {
 
     vi.mocked(auth.verifyIdToken).mockResolvedValue(mockUser as DecodedIdToken);
 
-    // 🔥 MySQL側にレコードはあるが、ロールがUSER（ADMINではない）状態を偽装
+    // 🔥 DB側にレコードはあるが、ロールがUSER（ADMINではない）状態を偽装
     vi.mocked(prisma.user.findUnique).mockResolvedValue({
       id: 'general-user-456',
       email: 'user@example.com',
@@ -94,8 +94,8 @@ describe('authMiddleware (認可ミドルウェアのテスト)', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  // 🔥 新規追加：MySQL側にレコード自体が存在しない場合のテスト
-  it('🚨 認証は成功するが、MySQL側にユーザーレコードが存在しない場合、一律「404」を返すこと', async () => {
+  // 🔥 新規追加：DB側にレコード自体が存在しない場合のテスト
+  it('🚨 認証は成功するが、DB側にユーザーレコードが存在しない場合、一律「404」を返すこと', async () => {
     const mockUser = { uid: 'unknown-user-789', email: 'unknown@example.com' };
     req.headers!.authorization = 'Bearer valid-token-unknown-user';
 

@@ -32,7 +32,7 @@ export const achievementService = {
   },
 
   /**
-   * 既存の実績をデータベース（MySQL）に上書き保存する
+   * 既存の実績をデータベースに上書き保存する
    * any禁止ルールをクリアするため、引数と戻り値（Promise<unknown>）の型を厳格に定義しています。
    */
   async updateAchievement(
