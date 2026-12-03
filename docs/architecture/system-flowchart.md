@@ -38,8 +38,8 @@ graph TD
         Redis[⚡ キャッシュ: Redis ※ADVANCED]
     end
 
-    %% データベース（MySQL）
-    subgraph DB [データベース: MySQL / RDS]
+    %% データベース（PostgreSQL）
+    subgraph DB [データベース: PostgreSQL / RDS]
         TableText[(📄 コンテンツテキスト テーブル)]
         TableImg[(🖼️ プロフィール画像 テーブル<br>Blob型/Base64)]
         TableInquiry[(✉️ お問い合わせデータ テーブル)]

@@ -7,7 +7,7 @@ assignees: ''
 ---
 
 ## 1. プロジェクト概要
-本プロジェクトは、Next.js（フロントエンド）とExpress（バックエンド）をサーバー間通信で連携させ、Prisma/MySQLでデータ管理を行う、管理画面付きのフルスタック・ポートフォリオアプリケーションです。
+本プロジェクトは、Next.js（フロントエンド）とExpress（バックエンド）をサーバー間通信で連携させ、Prisma/PostgreSQLでデータ管理を行う、管理画面付きのフルスタック・ポートフォリオアプリケーションです。
 
 ### リポジトリ
 個人アカウント配下の private リポジトリ `github.com/yukienozawa/portfolio` で開発・管理する（旧: `ms-engineer-bc26-04/yukie_section_6-5` から履歴ごと個人リポジトリへ移行済み）。デプロイ・動作確認が完了次第、Publicへ切り替える。
@@ -28,7 +28,7 @@ assignees: ''
 | **Frontend** | Next.js (App Router), TypeScript | `strict: true` / `proxy.ts`（Next.js 16でのmiddleware後継）による認可制御 |
 | **Backend** | Express, TypeScript | Vercelのサーバーレス関数として同一プロジェクト内にホスト |
 | **ORM** | Prisma | スキーマ駆動開発。サーバーレス対応として `connection_limit=1` + シングルトンパターンを採用 |
-| **Database** | MySQL | 本番はAiven for MySQL（Free Plan） |
+| **Database** | PostgreSQL | 本番はAiven for PostgreSQL（Free Plan） |
 | **Auth** | Firebase Authentication | Admin SDKを用いたバックエンド/`proxy.ts`双方での二重認可 |
 | **Linter/Formatter**| ESLint (Airbnb), Prettier | 代码品質の自動統一 |
 | **Hosting** | Vercel（Hobbyプラン） | フロント・バックエンドを1プロジェクトに統合。Render等の外部バックエンドサービスは不使用。デプロイは成功済み |
@@ -58,7 +58,7 @@ graph TD
     class P1_1,P1_2,P2_1 done;
 
     %% データ・認証基盤（★完了）
-    P2_1 --> P2_2[MySQLテーブル作成 npx prisma db push]
+    P2_1 --> P2_2[PostgreSQLテーブル作成 npx prisma db push]
     P2_2 --> P3_1[Firebase Admin SDK導入]
     P3_1 --> P3_2[認可Middleware実装 未認証時404応答]
     P3_2 --> P3_3[セッションCookie検証 Firebase Admin SDK]
@@ -103,7 +103,7 @@ graph TD
 ## 5. Git運用とデプロイの関係（重要）
 
 - 日常の開発は `develop` を基準に `feature/機能名` ブランチで進める（詳細は `rules.md`）
-- `main` は **リリース済み・デプロイ対象のブランチ**として運用する。Vercelの Production Branch は `main` を参照するため、デプロイ前には必ず `develop` → `main` のマージを行い、乖離がないことを確認する（詳細は `デプロイsetup.md` 4章・6-4節）
+- `main` は **リリース済み・デプロイ対象のブランチ**として運用する。Vercelの Production Branch は `main` を参照するため、デプロイ前には必ず `develop` → `main` のマージを行い、乖離がないことを確認する（詳細は `deploysetup.md` 4章・6-4節）
 
 ---
 

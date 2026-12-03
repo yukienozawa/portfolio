@@ -1,6 +1,6 @@
 ---
 name: Database Schema Design
-about: Prisma を使用した MySQL テーブル構造とモデルの定義
+about: Prisma を使用した PostgreSQL テーブル構造とモデルの定義
 title: '[Doc] DB設計およびPrisma Schema'
 labels: 'scope: docs, type: setup'
 assignees: ''
@@ -9,8 +9,8 @@ assignees: ''
 ## 1. データベース方針
 - **ORM**: Prisma を使用。
 - **命名規則**: MDN推奨のキャメルケースを適用。
-- **画像保持**: MVPフェーズではURL文字列（`imageUrl`）として保持する（当初案の「MySQL内にBase64/Blobを直接格納」からは変更されている点に注意。将来的に画像そのものを外部ストレージに置き、URLだけをDBに持たせる方針に寄せている）。
-- **本番DB**: Aiven for MySQL（Free Plan）。詳細は `デプロイsetup.md` を参照。
+- **画像保持**: 画像は Base64 の data URL 文字列として `imageUrl`（`@db.Text`）に保持している。将来的には画像を外部ストレージに置き、URLだけをDBに持たせる方針。
+- **本番DB**: Aiven for PostgreSQL（Free Plan。2026年12月にMySQLから移行）。詳細は `deploysetup.md` を参照。
 
 > ⚠️ 以前のバージョンの本ドキュメントとは、モデル名・フィールド名・型がいくつか変更されています。差分は各モデルの説明を参照してください。
 
@@ -22,7 +22,7 @@ assignees: ''
 
 ```prisma
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -51,7 +51,7 @@ model Achievement {
   id          String   @id @default(uuid())
   title       String
   description String?  @db.Text
-  imageUrl    String?  @db.LongText
+  imageUrl    String?  @db.Text
 
   // アピール・カテゴリ拡張用
   category    String   @default("WEB_APP") // "WEB_APP", "CAREER", "CREATIVE" など

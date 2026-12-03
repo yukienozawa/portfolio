@@ -35,7 +35,7 @@ assignees: ''
 迅速な開発と秩序の両立のため、以下のブランチで運用します。
 - **`develop`**: 統合用ブランチ。日常の開発・ステージング・動作確認の基準。デフォルトブランチ。
 - **`feature/機能名`**: 作業用ブランチ。必ず `develop` から切り出し、完了後は `develop` へプルリクエスト（PR）を作成します。
-- **`main`**: リリース済み・デプロイ対象のブランチ。Vercelの Production Branch はこのブランチを参照する。日常的な開発では触らず、デプロイのタイミングで `develop` → `main` のPRを作成してマージする。デプロイ前チェックリスト（`デプロイsetup.md` 4章）で `develop` との乖離がないことを必ず確認する。
+- **`main`**: リリース済み・デプロイ対象のブランチ。Vercelの Production Branch はこのブランチを参照する。日常的な開発では触らず、デプロイのタイミングで `develop` → `main` のPRを作成してマージする。デプロイ前チェックリスト（`deploysetup.md` 4章）で `develop` との乖離がないことを必ず確認する。
 
 リポジトリは `github.com/yukienozawa/portfolio`（private、動作確認完了後にpublicへ切り替え予定）で管理する。
 
