@@ -1,33 +1,31 @@
 services:
-  # 🗄️ メインデータベース (MySQL 8.0)
+  # 🗄️ メインデータベース (PostgreSQL 16)
   db:
-    image: mysql:8.0
+    image: postgres:16
     restart: always
     ports:
-      - '3306:3306'
+      - '5432:5432'
     environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: portfolio_db
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: password
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: portfolio_db
     volumes:
-      - mysql_data:/var/lib/mysql
+      - postgres_data:/var/lib/postgresql/data
 
-  # 🧪 テスト専用のデータベース (MySQL 8.0)
+  # 🧪 テスト専用のデータベース (PostgreSQL 16)
   db_test:
-    image: mysql:8.0
+    image: postgres:16
     restart: always
     ports:
-      - '3307:3306' # ホスト側からは3307ポートでアクセス
+      - '5433:5432' # ホスト側からは5433ポートでアクセス
     environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: portfolio_test_db
-      MYSQL_USER: admin
-      MYSQL_PASSWORD: password
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: portfolio_test_db
     volumes:
-      - mysql_test_data:/var/lib/mysql
+      - postgres_test_data:/var/lib/postgresql/data
 
 # データの保存場所（ボリューム）の定義
 volumes:
-  mysql_data:
-  mysql_test_data:
+  postgres_data:
+  postgres_test_data:
